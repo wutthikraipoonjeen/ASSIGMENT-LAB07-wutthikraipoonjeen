@@ -12,10 +12,9 @@ $db   = 'my_app_db';
 $conn = new mysqli($host, $user, $pass, $db);
 
 if ($conn->connect_error) {
-    die("<div class='alert alert-danger'>❌ Connection failed: " . $conn->connect_error . "</div>");
+    die("<div class='alert alert-danger' style='padding:20px;'>❌ Connection failed: " . $conn->connect_error . "</div>");
 }
 
-// เปลี่ยนเป็น ORDER BY id ASC (น้อยไปมาก)
 $result = $conn->query("SELECT * FROM students ORDER BY id ASC");
 ?>
 
@@ -25,16 +24,15 @@ $result = $conn->query("SELECT * FROM students ORDER BY id ASC");
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modern Student Dashboard</title>
-    <link href="https://cdn.jsdelivr.net" rel="stylesheet">
-    <link href="https://fonts.googleapis.com" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     
     <style>
         :root {
             --glass-bg: rgba(255, 255, 255, 0.9);
             --primary-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
         }
-        
         body { 
             font-family: 'Plus Jakarta Sans', 'Sarabun', sans-serif; 
             background: #f3f4f6;
@@ -43,7 +41,6 @@ $result = $conn->query("SELECT * FROM students ORDER BY id ASC");
             min-height: 100vh;
             padding-bottom: 50px;
         }
-
         .main-card {
             border: none;
             border-radius: 20px;
@@ -52,7 +49,6 @@ $result = $conn->query("SELECT * FROM students ORDER BY id ASC");
             box-shadow: 0 10px 30px rgba(0,0,0,0.05);
             overflow: hidden;
         }
-
         .header-section {
             background: var(--primary-gradient);
             padding: 40px 20px;
@@ -60,12 +56,6 @@ $result = $conn->query("SELECT * FROM students ORDER BY id ASC");
             text-align: center;
             margin-bottom: -20px;
         }
-
-        .table {
-            --bs-table-bg: transparent;
-            margin-bottom: 0;
-        }
-
         .table thead th {
             background: #f8fafc;
             text-transform: uppercase;
@@ -75,14 +65,6 @@ $result = $conn->query("SELECT * FROM students ORDER BY id ASC");
             padding: 15px 20px;
             border-bottom: 1px solid #f1f5f9;
         }
-
-        .table tbody td {
-            padding: 18px 20px;
-            border-bottom: 1px solid #f1f5f9;
-            color: #334155;
-            vertical-align: middle;
-        }
-
         .badge-custom {
             padding: 6px 12px;
             border-radius: 8px;
@@ -92,16 +74,9 @@ $result = $conn->query("SELECT * FROM students ORDER BY id ASC");
             align-items: center;
             gap: 5px;
         }
-
         .bg-submitted { background: #dcfce7; color: #166534; }
-        .bg-progress { background: #fef9c3; color: #854d0e; }
-        .bg-pending { background: #f1f5f9; color: #475569; }
-
-        .time-display {
-            font-size: 0.85rem;
-            color: #94a3b8;
-        }
-        
+        .bg-inprogress { background: #fef9c3; color: #854d0e; }
+        .bg-pending { background: #f1f5f9; color: #475559; }
         .user-code {
             background: #f1f5f9;
             padding: 4px 8px;
@@ -121,19 +96,17 @@ $result = $conn->query("SELECT * FROM students ORDER BY id ASC");
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-lg-11">
-            <div class="main-card border-0 card">
+            <div class="main-card border-0 card shadow-sm mt-5">
                 <div class="p-4 d-flex justify-content-between align-items-center bg-white border-bottom">
                     <div>
                         <h5 class="mb-0 fw-bold">Student Database</h5>
-                        <small class="text-muted small">เรียงลำดับตาม ID (น้อยไปมาก)</small>
+                        <small class="text-muted">เรียงลำดับตาม ID (น้อยไปมาก)</small>
                     </div>
-                    <div class="d-flex gap-2">
-                        <span class="badge bg-dark rounded-pill"><i class="bi bi-shield-lock me-1"></i> Secrets Active</span>
-                    </div>
+                    <span class="badge bg-dark rounded-pill"><i class="bi bi-shield-lock me-1"></i> Secrets Active</span>
                 </div>
                 
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table class="table table-hover mb-0">
                         <thead>
                             <tr>
                                 <th># ID</th>
@@ -142,37 +115,35 @@ $result = $conn->query("SELECT * FROM students ORDER BY id ASC");
                                 <th>Username</th>
                                 <th>อีเมล</th>
                                 <th>สถานะงาน</th>
-                                <th><i class="bi bi-clock me-1"></i> วันที่และเวลาที่บันทึก</th>
+                                <th>วันที่บันทึก</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <?php while($row = $result->fetch_assoc()): 
-                                $statusSlug = strtolower(str_replace(' ', '', $row['status']));
-                                // จัดรูปแบบวันที่ไทย
-                                $date = date("d/m/Y H:i:s", strtotime($row['submitted_at']));
-                            ?>
-                            <tr>
-                                <td class="fw-bold text-primary"><?= sprintf("%02d", $row['id']) ?></td>
-                                <td><span class="fw-semibold text-dark"><?= $row['student_id'] ?></span></td>
-                                <td><?= $row['full_name'] ?></td>
-                                <td><span class="user-code">@<?= $row['username'] ?></span></td>
-                                <td><?= $row['email'] ?></td>
-                                <td>
-                                    <span class="badge-custom bg-<?= $statusSlug ?>">
-                                        <i class="bi bi-circle-fill" style="font-size: 6px;"></i>
-                                        <?= $row['status'] ?>
-                                    </span>
-                                </td>
-                                <td class="time-display">
-                                    <?= $date ?> น.
-                                </td>
-                            </tr>
-                            <?php endwhile; ?>
+                            <?php if ($result): ?>
+                                <?php while($row = $result->fetch_assoc()): 
+                                    $statusSlug = strtolower(str_replace(' ', '', $row['status']));
+                                    $date = date("d/m/Y H:i:s", strtotime($row['submitted_at']));
+                                ?>
+                                <tr>
+                                    <td class="fw-bold text-primary"><?= sprintf("%02d", $row['id']) ?></td>
+                                    <td><span class="fw-semibold text-dark"><?= $row['student_id'] ?></span></td>
+                                    <td><?= $row['full_name'] ?></td>
+                                    <td><span class="user-code">@<?= $row['username'] ?></span></td>
+                                    <td><?= $row['email'] ?></td>
+                                    <td>
+                                        <span class="badge-custom bg-<?= $statusSlug ?>">
+                                            <?= $row['status'] ?>
+                                        </span>
+                                    </td>
+                                    <td class="small text-muted"><?= $date ?> น.</td>
+                                </tr>
+                                <?php endwhile; ?>
+                            <?php endif; ?>
                         </tbody>
                     </table>
                 </div>
                 <div class="card-footer bg-white border-0 p-4 text-center">
-                    <small class="text-muted">Database Engine: MariaDB 10.6 | Environment: Docker Compose v2</small>
+                    <small class="text-muted">Database Engine: MySQL 8.0 | User: wutthikrai poonjeen</small>
                 </div>
             </div>
         </div>
